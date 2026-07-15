@@ -337,8 +337,27 @@ export default function ProblemGenerator({
           {/* A. Point Coordinates Inputs */}
           {problem.inputType === 'coordinate' && (
             <div className="space-y-2">
-              <span className="text-xs font-mono text-slate-400">Enter coordinates of the image point A':</span>
-              <div className="flex items-center gap-4 bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-mono text-slate-400">Enter coordinates of the image point A':</span>
+                {isAnswered && (
+                  isCorrect ? (
+                    <span className="text-emerald-400 flex items-center gap-1 font-mono text-xs font-bold animate-fade-in">
+                      <CheckCircle2 size={14} /> Correct
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-mono text-rose-400 font-bold bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/10 animate-fade-in">
+                      Correct: ({problem.imagePoint?.x}, {problem.imagePoint?.y})
+                    </span>
+                  )
+                )}
+              </div>
+              <div className={`flex items-center gap-4 bg-slate-950/60 p-4 rounded-xl border transition-all duration-200 ${
+                isAnswered
+                  ? isCorrect
+                    ? 'border-emerald-500/30 bg-emerald-950/5'
+                    : 'border-rose-500/30 bg-rose-950/5'
+                  : 'border-slate-800'
+              }`}>
                 <div className="text-xl font-bold font-mono text-slate-500">(</div>
                 
                 {/* X Coordinate Input */}
@@ -431,14 +450,37 @@ export default function ProblemGenerator({
                 {polyInputs.map((input, idx) => {
                   const labelLetters = ['A', 'B', 'C', 'D', 'E'];
                   const label = `${labelLetters[idx] || `P${idx}`}'`;
+                  
+                  // Evaluate if this specific vertex input is correct
+                  const isVertexCorrect = (() => {
+                    if (!problem.correctPolygon || !problem.correctPolygon[idx]) return false;
+                    const target = problem.correctPolygon[idx];
+                    const px = parseFloat(input.x);
+                    const py = parseFloat(input.y);
+                    if (isNaN(px) || isNaN(py)) return false;
+                    return Math.abs(px - target.x) < 0.01 && Math.abs(py - target.y) < 0.01;
+                  })();
+
                   return (
-                    <div key={idx} className="bg-slate-950/50 p-3 rounded-xl border border-slate-800/80 space-y-2">
+                    <div key={idx} className={`p-3 rounded-xl border transition-all duration-200 space-y-2 ${
+                      isAnswered
+                        ? isVertexCorrect
+                          ? 'bg-emerald-950/5 border-emerald-500/30'
+                          : 'bg-rose-950/5 border-rose-500/30'
+                        : 'bg-slate-950/50 border-slate-800/80'
+                    }`}>
                       <div className="flex justify-between items-center border-b border-slate-900 pb-1">
                         <span className="text-xs font-bold font-mono text-blue-400">Vertex {label}</span>
                         {isAnswered && problem.correctPolygon && problem.correctPolygon[idx] && (
-                          <span className="text-[10px] font-mono text-purple-400 font-bold bg-purple-500/10 px-1.5 py-0.5 rounded">
-                            Correct: ({problem.correctPolygon[idx].x}, {problem.correctPolygon[idx].y})
-                          </span>
+                          isVertexCorrect ? (
+                            <span className="text-emerald-400 flex items-center gap-1 animate-fade-in" title="Correct">
+                              <CheckCircle2 size={14} />
+                            </span>
+                          ) : (
+                            <span className="text-[10px] font-mono text-rose-400 font-bold bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/10 animate-fade-in">
+                              Correct: ({problem.correctPolygon[idx].x}, {problem.correctPolygon[idx].y})
+                            </span>
+                          )
                         )}
                       </div>
                       <div className="flex items-center gap-1.5">
@@ -488,7 +530,20 @@ export default function ProblemGenerator({
           {/* C. Quadrant Input (Multiple Choice) */}
           {problem.inputType === 'quadrant' && problem.options && (
             <div className="space-y-2">
-              <span className="text-xs font-mono text-slate-400">Select the correct location:</span>
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-mono text-slate-400">Select the correct location:</span>
+                {isAnswered && (
+                  isCorrect ? (
+                    <span className="text-emerald-400 flex items-center gap-1 font-mono text-xs font-bold animate-fade-in">
+                      <CheckCircle2 size={14} /> Correct
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-mono text-rose-400 font-bold bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/10 animate-fade-in">
+                      Correct: {problem.correctQuadrant}
+                    </span>
+                  )
+                )}
+              </div>
               <div className="grid grid-cols-2 gap-2">
                 {problem.options.map((opt) => (
                   <button
@@ -497,9 +552,13 @@ export default function ProblemGenerator({
                     id={`quadrant-option-${opt.toLowerCase().replace(/[^a-z0-9]/g, '-')}`}
                     disabled={isAnswered}
                     onClick={() => setSelectedQuadrant(opt)}
-                    className={`px-3 py-2.5 rounded-xl border text-xs font-semibold font-mono text-left cursor-pointer transition-all ${
+                    className={`px-3 py-2.5 rounded-xl border text-xs font-semibold font-mono text-left cursor-pointer transition-all duration-200 ${
                       selectedQuadrant === opt
-                        ? 'bg-indigo-600/10 border-indigo-500 text-indigo-300'
+                        ? isAnswered
+                          ? isCorrect
+                            ? 'bg-emerald-600/10 border-emerald-500 text-emerald-300'
+                            : 'bg-rose-600/10 border-rose-500 text-rose-300'
+                          : 'bg-indigo-600/10 border-indigo-500 text-indigo-300'
                         : 'bg-slate-950/40 border-slate-800/80 hover:border-slate-700 text-slate-400 hover:text-slate-300'
                     } disabled:opacity-50`}
                   >
@@ -513,8 +572,27 @@ export default function ProblemGenerator({
           {/* D. Numeric Distance Input */}
           {problem.inputType === 'numeric' && (
             <div className="space-y-2">
-              <span className="text-xs font-mono text-slate-400">Enter the numerical distance:</span>
-              <div className="flex items-center gap-3 bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+              <div className="flex justify-between items-center">
+                <span className="text-xs font-mono text-slate-400">Enter the numerical distance:</span>
+                {isAnswered && (
+                  isCorrect ? (
+                    <span className="text-emerald-400 flex items-center gap-1 font-mono text-xs font-bold animate-fade-in">
+                      <CheckCircle2 size={14} /> Correct
+                    </span>
+                  ) : (
+                    <span className="text-[10px] font-mono text-rose-400 font-bold bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/10 animate-fade-in">
+                      Correct: {problem.correctNumeric}
+                    </span>
+                  )
+                )}
+              </div>
+              <div className={`flex items-center gap-3 bg-slate-950/60 p-4 rounded-xl border transition-all duration-200 ${
+                isAnswered
+                  ? isCorrect
+                    ? 'border-emerald-500/30 bg-emerald-950/5'
+                    : 'border-rose-500/30 bg-rose-950/5'
+                  : 'border-slate-800'
+              }`}>
                 <input
                   type="number"
                   step="0.01"
